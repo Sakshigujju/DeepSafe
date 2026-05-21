@@ -60,7 +60,7 @@ health:
 
 add-model:
 	@test -n "$(NAME)" || (echo "ERROR: NAME required. Usage: make add-model NAME=my_model MEDIA_TYPE=image PORT=5008" && exit 1)
-	@test -n "$(MEDIA_TYPE)" || (echo "ERROR: MEDIA_TYPE required (image|video|audio)" && exit 1)
+	@test -n "$(MEDIA_TYPE)" || (echo "ERROR: MEDIA_TYPE required (image|audio)" && exit 1)
 	@test -n "$(PORT)" || (echo "ERROR: PORT required" && exit 1)
 	python3 scripts/add_model.py --name $(NAME) --media-type $(MEDIA_TYPE) --port $(PORT)
 

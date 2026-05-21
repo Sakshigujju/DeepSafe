@@ -1,6 +1,6 @@
 # DeepSafe
 
-**Enterprise-grade deepfake detection across image, video, and audio.**
+**Enterprise-grade deepfake detection across image and audio.**
 
 [![CI](https://github.com/siddharthksah/DeepSafe/actions/workflows/ci.yml/badge.svg)](https://github.com/siddharthksah/DeepSafe/actions)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
@@ -28,11 +28,9 @@ graph TD
 
     Gateway --> NPR["NPR :5001<br/>(Image)"]
     Gateway --> UFD["UniversalFakeDetect :5004<br/>(Image)"]
-    Gateway --> CEV["CrossEfficientViT :7001<br/>(Video)"]
 
     NPR --> Ensemble["Meta-Learner<br/>(Stacking / Voting / Average)"]
     UFD --> Ensemble
-    CEV --> Ensemble
 
     Ensemble --> Verdict["Verdict + Confidence"]
 ```
@@ -62,7 +60,6 @@ make start
 |-------|------|------|-------------|--------|
 | **NPR Deepfake** | Image | 5001 | Neural Pattern Recognition for subtle artifact detection | [Paper](https://arxiv.org/abs/2310.14036) / [GitHub](https://github.com/chuangchuangtan/NPR-DeepfakeDetection) |
 | **UniversalFakeDetect** | Image | 5004 | CLIP-based detector that generalizes across generators | [Paper](https://arxiv.org/abs/2302.10174) / [GitHub](https://github.com/WisconsinAIVision/UniversalFakeDetect) |
-| **Cross-Efficient ViT** | Video | 7001 | EfficientNet + Vision Transformer for video analysis | [Paper](https://arxiv.org/abs/2107.02612) / [GitHub](https://github.com/davide-coccomini/Combining-EfficientNet-and-Vision-Transformers-for-Video-Deepfake-Detection) |
 
 All model weights are mirrored on [HuggingFace](https://huggingface.co/siddharthksah/deepsafe-weights) for resilience.
 
@@ -148,7 +145,6 @@ A balanced multi-modal benchmark is available on [HuggingFace](https://huggingfa
 |----------|------|------|-------|------------|
 | Images | 2,000 | 2,000 | 4,000 | DALL-E 2/3, Midjourney v5/6/7, Stable Diffusion 1.x/2/3/XL, Flux, GPT Image, Grok, Imagen 3/4, and 20+ more |
 | Audio | 1,000 | 1,000 | 2,000 | HiFiGAN, MelGAN, WaveGlow, Tacotron, ASVspoof attacks, Neural Codec, and 20+ more |
-| Video | 100 | 100 | 200 | Sora, Gen-2, Moonvalley, LaVie, ModelScope, LAVDF manipulations, and 10+ more |
 
 ---
 
@@ -231,8 +227,6 @@ DeepSafe/
 │   ├── image/
 │   │   ├── npr_deepfakedetection/
 │   │   └── universalfakedetect/
-│   └── video/
-│       └── cross_efficient_vit/
 ├── frontend/                   # React + Tailwind dashboard
 ├── config/
 │   └── deepsafe_config.json    # Model registry

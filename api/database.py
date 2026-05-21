@@ -37,7 +37,7 @@ class AnalysisHistory(Base):
     id = Column(Integer, primary_key=True, index=True)
     request_id = Column(String, unique=True, index=True, nullable=False)
     username = Column(String, index=True, nullable=True)  # User who ran the analysis
-    media_type = Column(String, nullable=False)  # image, video, audio
+    media_type = Column(String, nullable=False)  # image, audio
     media_name = Column(String, nullable=True)
 
     # Analysis Results

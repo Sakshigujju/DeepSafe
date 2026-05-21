@@ -6,7 +6,7 @@ DeepSafe Unified Testing Tool & Experimentation Suite (deepsafe_test.py)
 This script serves as a comprehensive command-line interface for testing,
 evaluating, and managing the DeepSafe deepfake detection system. It interacts
 with the main DeepSafe API and its individual model microservices for various
-media types (image, video, audio).
+media types (image, audio).
 
 Key Features:
 -------------
@@ -28,13 +28,13 @@ Key Features:
 
 Core Usage Pattern:
 -------------------
-./deepsafe_test.py [COMMAND] --media-type [image|video|audio] [OPTIONS]
+./deepsafe_test.py [COMMAND] --media-type [image|audio] [OPTIONS]
 
 MEDIA TYPE ARGUMENT (--media-type):
   This argument is REQUIRED for most commands. It specifies the type of media
-  being processed (image, video, or audio). This determines:
+  being processed (image or audio). This determines:
   - Which set of model endpoints from the configuration file will be used.
-  - The types of files searched for in directory inputs (e.g., *.jpg for images, *.mp4 for videos).
+  - The types of files searched for in directory inputs (e.g., *.jpg for images, *.wav for audio).
   - How the main API is instructed to process the data (via a 'media_type' field in the payload).
 
 Examples:
@@ -49,35 +49,32 @@ Examples:
 3. Test a Single Image with a Specific Individual Model:
    ./deepsafe_test.py test --media-type image --input /path/to/image.jpg --model npr_deepfakedetection
 
-4. Test a Single Video with the Main API (using 'average' ensemble):
-   ./deepsafe_test.py test --media-type video --input /path/to/video.mp4 --method average
-
-5. Process a Batch of Images (evaluating all configured image models and local voting ensemble):
+4. Process a Batch of Images (evaluating all configured image models and local voting ensemble):
    # Assumes ./dataset/images_real_fake/Real/ and ./dataset/images_real_fake/Fake/ exist
    ./deepsafe_test.py batch --media-type image --input-dir ./dataset/images_real_fake/
 
-6. Process a Batch of Audio files with a Specific Audio Model:
+5. Process a Batch of Audio files with a Specific Audio Model:
    ./deepsafe_test.py batch --media-type audio --input-dir ./dataset/audio_clips/ --model example_audio_model_1
 
-7. Compare Model Performance for Videos:
-   ./deepsafe_test.py compare --media-type video --input-dir ./dataset/eval_videos/ --output-dir ./reports/video_comparison/
+6. Compare Model Performance for Audio files:
+   ./deepsafe_test.py compare --media-type audio --input-dir ./dataset/eval_audio/ --output-dir ./reports/audio_comparison/
 
-8. Benchmark API and Image Model Latency:
+7. Benchmark API and Image Model Latency:
    ./deepsafe_test.py benchmark --media-type image --input /path/to/sample_image.jpg --count 15
 
-9. Test the Deployed API's Stacking Ensemble on a Batch of Images:
+8. Test the Deployed API's Stacking Ensemble on a Batch of Images:
    ./deepsafe_test.py apistacktest --media-type image --input-dir ./dataset/eval_images/
 
-10. Generate Visualizations from a Previous Batch Run's Results JSON:
-    ./deepsafe_test.py visualize --input-path ./deepsafe_test_results/YYYYMMDD_HHMMSS/batch_results_image_my_dataset.json --output-dir ./viz_outputs/
-    (Note: --media-type is not needed if --input-path is a file for visualize)
+9. Generate Visualizations from a Previous Batch Run's Results JSON:
+   ./deepsafe_test.py visualize --input-path ./deepsafe_test_results/YYYYMMDD_HHMMSS/batch_results_image_my_dataset.json --output-dir ./viz_outputs/
+   (Note: --media-type is not needed if --input-path is a file for visualize)
 
-11. Process a Directory of Videos and then Generate All Visualizations:
-    ./deepsafe_test.py visualize --media-type video --input-path ./dataset/test_videos/ --plot-type all
+10. Process a Directory of Images and then Generate All Visualizations:
+    ./deepsafe_test.py visualize --media-type image --input-path ./dataset/test_images/ --plot-type all
 
 Configuration:
 --------------
-- API URLs, model endpoints (categorized by media type: image, video, audio),
+- API URLs, model endpoints (categorized by media type: image, audio),
   supported file extensions, and other default settings are defined in:
     `config/deepsafe_config.json`
 - This configuration file is essential for the tool to operate correctly.
@@ -1309,9 +1306,9 @@ def main_cli():
     media_type_parser_parent.add_argument(
         "--media-type",
         type=str,
-        choices=["image", "video", "audio"],
+        choices=["image", "audio"],
         required=True,
-        help="Type of media to process (image, video, audio). REQUIRED for this command.",
+        help="Type of media to process (image, audio). REQUIRED for this command.",
     )
 
     # --- Parent parser for optional --media-type ---
@@ -1319,7 +1316,7 @@ def main_cli():
     media_type_parser_optional_parent.add_argument(
         "--media-type",
         type=str,
-        choices=["image", "video", "audio"],
+        choices=["image", "audio"],
         help="Type of media (image, video, audio). Required if --input-path is a directory for 'visualize'.",
     )
 

@@ -66,7 +66,7 @@ class MetaFeatureGenerator:
     Manages the ETL process for meta-learning datasets.
 
     Attributes:
-        media_type (str): The domain of operation (image, video, audio).
+        media_type (str): The domain of operation (image, audio).
         config_manager (ConfigManager): Centralized configuration handler.
         api_client (APIClient): Interface for communicating with model microservices.
     """
@@ -296,7 +296,7 @@ def main():
     parser.add_argument(
         "--media-type",
         type=str,
-        choices=["image", "video", "audio"],
+        choices=["image", "audio"],
         required=True,
         help="Target domain. Defines the model registry subset.",
     )

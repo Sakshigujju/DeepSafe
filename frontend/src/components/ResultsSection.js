@@ -11,8 +11,7 @@ import {
   formatTime,
   getModelDisplayName
 } from '../utils/formatters';
-import VisualizationCard from './VisualizationCard';
-import ModelResultsChart from './ModelResultsChart';
+
 import DebugInfoPanel from './DebugInfoPanel.js';
 
 const ResultsSection = ({ result, loading, modelProgress, debugMode, onExport, fileName, preview, mediaType }) => {
@@ -166,10 +165,9 @@ const ResultsSection = ({ result, loading, modelProgress, debugMode, onExport, f
   const hasIndividualModelResults = Object.keys(individualModelResults).length > 0;
 
   const tabs = [
-    { id: 'summary', label: 'Summary', icon: <TrendingUp size={16} /> },
-    { id: 'details', label: 'Model Analysis', icon: <Brain size={16} /> },
-    { id: 'visualizations', label: 'Visualizations', icon: <PieChartIcon size={16} /> },
-  ];
+  { id: 'summary', label: 'Summary', icon: <TrendingUp size={16} /> },
+  { id: 'details', label: 'Model Analysis', icon: <Brain size={16} /> },
+];
 
   return (
     <section className="mt-10 bg-white dark:bg-neutral-800 rounded-xl shadow-lg overflow-hidden border border-neutral-200 dark:border-neutral-700 animate-fade-in transition-all">
@@ -340,18 +338,7 @@ const ResultsSection = ({ result, loading, modelProgress, debugMode, onExport, f
           </div>
         )}
 
-        {activeTab === 'visualizations' && (
-          <div className="space-y-6 animate-fade-in">
-            {(result.fake_votes !== undefined && result.real_votes !== undefined) && (
-              <VisualizationCard result={result} />
-            )}
-            {hasIndividualModelResults && (
-              <div className="bg-white dark:bg-neutral-700/50 rounded-lg border border-neutral-200 dark:border-neutral-600 overflow-hidden">
-                <ModelResultsChart modelResults={individualModelResults} />
-              </div>
-            )}
-          </div>
-        )}
+
 
         {debugMode && showRawData && (
           <div className="mt-6">

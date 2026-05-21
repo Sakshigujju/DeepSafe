@@ -34,7 +34,6 @@ except ImportError:
 
 DATASET_DIR_MAP = {
     "image": os.path.join(PROJECT_ROOT, "public_dataset", "images"),
-    "video": os.path.join(PROJECT_ROOT, "public_dataset", "video"),
     "audio": os.path.join(PROJECT_ROOT, "public_dataset", "audio"),
 }
 
@@ -197,7 +196,7 @@ def main():
     parser.add_argument(
         "--media-type",
         required=True,
-        choices=["image", "video", "audio"],
+        choices=["image", "audio"],
         help="Media type to retrain ensemble for",
     )
     parser.add_argument(

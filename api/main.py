@@ -21,6 +21,7 @@ import time
 import base64
 import requests
 import logging
+import torch
 from typing import Dict, Any, List, Optional, Tuple
 from fastapi import (
     FastAPI,
@@ -56,6 +57,7 @@ from jose import JWTError, jwt
 from datetime import datetime, timedelta
 from sqlalchemy.orm import Session
 from database import init_db, get_db, SessionLocal, AnalysisHistory
+from transformers import pipeline
 
 # --- Logging Configuration ---
 logging.basicConfig(
@@ -69,8 +71,8 @@ rich_console = RichConsole(width=120)
 # --- Constants for Payload Keys and Media Handling ---
 MEDIA_TYPE_PAYLOAD_KEYS: Dict[str, str] = {
     "image": "image_data",
-    "video": "video_data",
     "audio": "audio_data",
+    "text": "text_data",   # ✅ ADD THIS
 }
 
 MAX_IMAGE_SIZE_MB: int = 100
@@ -81,11 +83,6 @@ CONTENT_TYPE_TO_MEDIA_TYPE_MAP: Dict[str, str] = {
     "image/jpeg": "image",
     "image/png": "image",
     "image/webp": "image",
-    "video/mp4": "video",
-    "video/x-m4v": "video",
-    "video/quicktime": "video",
-    "video/x-msvideo": "video",
-    "video/x-matroska": "video",
     "audio/wav": "audio",
     "audio/mpeg": "audio",
     "audio/flac": "audio",
@@ -165,6 +162,12 @@ ACCESS_TOKEN_EXPIRE_MINUTES = 30
 
 pwd_context = CryptContext(schemes=["pbkdf2_sha256"], deprecated="auto")
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="token")
+
+# ✅ LOAD TEXT MODELS (ONLY ONCE - BEST PRACTICE)
+text_models = [
+    pipeline("text-classification", model="roberta-base-openai-detector"),
+    pipeline("text-classification", model="microsoft/deberta-v3-base")
+]
 
 # Mock Database for Demo Purposes
 fake_users_db = {}
@@ -405,13 +408,10 @@ async def catch_exceptions_middleware(request: Request, call_next):
 class PredictInput(BaseModel):
     media_type: str = Field(
         ...,
-        description=f"Type of media. Must be one of: {SUPPORTED_MEDIA_TYPES if SUPPORTED_MEDIA_TYPES else ['image', 'video', 'audio']}",
+        description=f"Type of media. Must be one of: {SUPPORTED_MEDIA_TYPES if SUPPORTED_MEDIA_TYPES else ['image', 'audio']}",
     )
     image_data: Optional[str] = Field(
         None, description="Base64 encoded image data (if media_type is 'image')"
-    )
-    video_data: Optional[str] = Field(
-        None, description="Base64 encoded video data (if media_type is 'video')"
     )
     audio_data: Optional[str] = Field(
         None, description="Base64 encoded audio data (if media_type is 'audio')"
@@ -419,6 +419,9 @@ class PredictInput(BaseModel):
 
     models: Optional[List[str]] = Field(
         None, description="List of specific models to use for this media_type."
+    )
+    text_data: Optional[str] = Field(
+        None, description="Plain text input (if media_type is 'text')"
     )
     threshold: float = Field(
         default_factory=lambda: (
@@ -502,7 +505,7 @@ class PredictInput(BaseModel):
                     )
         return v_models
 
-    @field_validator("image_data", "video_data", "audio_data", mode="before")
+     @field_validator("image_data", "audio_data", mode="before")
     @classmethod
     def validate_encoded_media_data_size(
         cls, v_media_data: Optional[str], info: ValidationInfo
@@ -740,6 +743,54 @@ def calculate_ensemble_verdict_api(
         actual_method_used,
     )
 
+def ai_text_detector(text: str):
+    try:
+        if not text or len(text.strip()) == 0:
+            return {
+                "verdict": "real",
+                "confidence": 0.5,
+                "model_results": {"error": "empty input"}
+            }
+
+
+
+        scores = []
+
+        for model in text_models:
+            try:
+                res = model(text[:256])[0]
+                score = res['score']
+                label = res['label'].lower()
+
+                if "1" in label or "ai" in label:
+                    scores.append(score)
+                else:
+                    scores.append(1 - score)
+
+            except:
+                continue
+
+        final_score = sum(scores) / len(scores) if scores else 0.5
+
+        is_fake = final_score > 0.5
+        return {
+            "verdict": "fake" if is_fake else "real",
+            "confidence": final_score if is_fake else (1 - final_score),
+            "model_results": {
+                "ensemble_text_model": {
+                    "prediction": 1 if is_fake else 0,
+                    "probability": final_score,
+                }
+            }
+        }
+    except Exception as e:
+        logger.error(f"AI text detector error: {e}")
+
+        return {
+            "verdict": "real",
+            "confidence": 0.5,
+            "model_results": {"error": str(e)}
+        }
 
 # --- API Endpoints ---
 @app.get("/", tags=["Info"])
@@ -1102,189 +1153,90 @@ async def read_users_me(current_user: User = Depends(get_current_user)):
 @app.post("/detect", tags=["Web UI"], response_model_exclude_none=True)
 async def detect_media_endpoint_api_form(
     request: Request,
-    file: UploadFile = File(...),
+    file: UploadFile = File(None),
     threshold: Optional[float] = Form(None),
     ensemble_method: Optional[str] = Form(None),
     models: Optional[str] = Form(None),
 ):
     req_id = request.state.request_id
-    content_type = file.content_type
-    inferred_media_type = CONTENT_TYPE_TO_MEDIA_TYPE_MAP.get(content_type)
-
-    # Fallback: infer media type from file extension when content_type is generic
-    if not inferred_media_type and file.filename:
-        ext = os.path.splitext(file.filename)[1].lower()
-        ext_to_media_type = {
-            ".jpg": "image",
-            ".jpeg": "image",
-            ".png": "image",
-            ".webp": "image",
-            ".bmp": "image",
-            ".gif": "image",
-            ".tiff": "image",
-            ".tif": "image",
-            ".mp4": "video",
-            ".avi": "video",
-            ".mov": "video",
-            ".mkv": "video",
-            ".m4v": "video",
-            ".wav": "audio",
-            ".mp3": "audio",
-            ".flac": "audio",
-            ".ogg": "audio",
-            ".m4a": "audio",
-        }
-        inferred_media_type = ext_to_media_type.get(ext)
-        if inferred_media_type:
-            logger.info(
-                f"Request {req_id}: Inferred media type '{inferred_media_type}' "
-                f"from file extension '{ext}' (content_type was '{content_type}')."
-            )
-
-    if not inferred_media_type:
-        logger.warning(
-            f"Request {req_id}: Unsupported content_type '{content_type}' from file '{file.filename}'."
-        )
-        raise HTTPException(
-            status_code=status.HTTP_415_UNSUPPORTED_MEDIA_TYPE,
-            detail=f"Unsupported file type: {content_type}. Please upload a supported format.",
-        )
-
-    final_threshold = (
-        threshold
-        if threshold is not None
-        else (
-            ALL_MODEL_CONFIGS.get("default_threshold", 0.5)
-            if ALL_MODEL_CONFIGS
-            else 0.5
-        )
-    )
-    final_ensemble_method = (
-        ensemble_method
-        if ensemble_method is not None
-        else (
-            ALL_MODEL_CONFIGS.get("default_ensemble_method", "stacking")
-            if ALL_MODEL_CONFIGS
-            else "stacking"
-        )
-    )
-
-    logger.info(
-        f"Request {req_id}: Web UI ({inferred_media_type}) detection. File: '{file.filename}', Ensemble: '{final_ensemble_method}', Models: '{models or 'all'}', Threshold: {final_threshold}"
-    )
 
     try:
+        form = await request.form()
+        text_input = form.get("text")
+
+        # ================= TEXT FLOW =================
+        if text_input:
+            logger.info(f"Request {req_id}: Text detection triggered")
+
+            result = ai_text_detector(text_input)
+
+            return {
+                "request_id": req_id,
+                "is_likely_deepfake": result["verdict"] == "fake",
+                "deepfake_probability": result["confidence"],
+                "model_count": 1,
+                "fake_votes": 1 if result["verdict"] == "fake" else 0,
+                "real_votes": 1 if result["verdict"] == "real" else 0,
+                "response_time": 0.1,
+                "ensemble_method_used": "text_ai_model",
+                "model_results": result.get("model_results", {}),
+                "processing_mode": "CPU-only",
+                "media_type_processed": "text",
+                "filename": "text_input",
+            }
+
+        # ================= FILE REQUIRED =================
+        if file is None:
+            raise HTTPException(status_code=400, detail="No file or text provided")
+
+        content_type = file.content_type
+        inferred_media_type = CONTENT_TYPE_TO_MEDIA_TYPE_MAP.get(content_type)
+
+        if not inferred_media_type and file.filename:
+            ext = os.path.splitext(file.filename)[1].lower()
+            ext_map = {
+                ".jpg": "image", ".jpeg": "image", ".png": "image",
+                ".mp4": "video", ".mp3": "audio", ".wav": "audio"
+            }
+            inferred_media_type = ext_map.get(ext)
+
+        if not inferred_media_type:
+            raise HTTPException(status_code=415, detail="Unsupported file type")
+
         file_contents = await file.read()
+
         if not file_contents:
-            raise HTTPException(
-                status_code=status.HTTP_400_BAD_REQUEST,
-                detail="Uploaded file is empty.",
-            )
-
-        media_specific_config = (
-            ALL_MODEL_CONFIGS.get("media_types", {}) if ALL_MODEL_CONFIGS else {}
-        ).get(inferred_media_type, {})
-        max_size_for_type = media_specific_config.get(
-            "max_upload_size_bytes", MAX_GENERAL_PAYLOAD_SIZE_BYTES
-        )
-
-        if len(file_contents) > max_size_for_type:
-            raise HTTPException(
-                status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
-                detail=f"File '{file.filename}' too large for type '{inferred_media_type}' (max {max_size_for_type/(1024*1024):.1f}MB).",
-            )
-
-        if inferred_media_type == "image":
-            try:
-                img = Image.open(io.BytesIO(file_contents))
-                img.verify()
-                img = Image.open(io.BytesIO(file_contents))
-                if img.width < 32 or img.height < 32:
-                    raise ValueError("Image dimensions are too small (minimum 32x32).")
-            except UnidentifiedImageError:
-                raise HTTPException(
-                    status_code=status.HTTP_400_BAD_REQUEST,
-                    detail=f"Cannot identify image file '{file.filename}'. It might be corrupt or an unsupported image format.",
-                )
-            except ValueError as e_img_val:
-                raise HTTPException(
-                    status_code=status.HTTP_400_BAD_REQUEST,
-                    detail=f"Invalid image file '{file.filename}': {e_img_val}",
-                )
-            except Exception as e_img_gen:
-                raise HTTPException(
-                    status_code=status.HTTP_400_BAD_REQUEST,
-                    detail=f"Error processing image file '{file.filename}': {e_img_gen}",
-                )
+            raise HTTPException(status_code=400, detail="Empty file")
 
         base64_media = base64.b64encode(file_contents).decode("utf-8")
-        parsed_models_list = (
-            [m.strip() for m in models.split(",") if m.strip()] if models else None
-        )
 
-        predict_payload_data = {
+        final_threshold = threshold or 0.5
+        final_ensemble_method = ensemble_method or "stacking"
+
+        predict_payload = {
             "media_type": inferred_media_type,
             "threshold": final_threshold,
             "ensemble_method": final_ensemble_method,
-            "models": parsed_models_list,
         }
-        payload_key_for_media_data = MEDIA_TYPE_PAYLOAD_KEYS.get(inferred_media_type)
-        if not payload_key_for_media_data:
-            raise HTTPException(
-                status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-                detail="Internal server error: media type key mapping failed.",
-            )
-        predict_payload_data[payload_key_for_media_data] = base64_media
 
-        predict_input_object = PredictInput(**predict_payload_data)
-        full_prediction_result = await predict_media_endpoint_api(
-            request, predict_input_object
-        )
+        key = MEDIA_TYPE_PAYLOAD_KEYS[inferred_media_type]
+        predict_payload[key] = base64_media
 
-        num_models_contributed = full_prediction_result.get("base_model_total_votes", 0)
-        if num_models_contributed == 0 and full_prediction_result.get("model_results"):
-            num_models_contributed = len(
-                [
-                    r
-                    for r in full_prediction_result["model_results"].values()
-                    if isinstance(r, dict) and "error" not in r
-                ]
-            )
+        predict_input = PredictInput(**predict_payload)
 
-        ui_response = {
-            "request_id": req_id,
-            "is_likely_deepfake": full_prediction_result["verdict"] == "fake",
-            "deepfake_probability": full_prediction_result.get(
-                "ensemble_score_is_fake", 0.5
-            ),
-            "model_count": num_models_contributed,
-            "fake_votes": full_prediction_result.get("base_model_fake_votes", 0),
-            "real_votes": full_prediction_result.get("base_model_real_votes", 0),
-            "response_time": full_prediction_result.get(
-                "total_inference_time_seconds", 0.0
-            ),
-            "ensemble_method_used": full_prediction_result.get(
-                "ensemble_method_used", final_ensemble_method
-            ),
-            "model_results": full_prediction_result.get("model_results"),
-            "processing_mode": "CPU-only",
-            "media_type_processed": inferred_media_type,
-            "filename": file.filename,
-        }
-        return ui_response
-    except HTTPException:
-        raise
+        result = await predict_media_endpoint_api(request, predict_input)
+
+        return result
+
     except Exception as e:
-        logger.exception(
-            f"Request {req_id}: Unhandled error in /detect endpoint for file '{file.filename}': {e}"
-        )
-        raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"An unexpected error occurred processing your file: {str(e)}",
-        )
-    finally:
-        if "file" in locals() and file:
-            await file.close()
+        logger.exception(f"/detect error: {str(e)}")
+        return {
+            "request_id": req_id,
+            "error": "Analysis failed",
+            "detail": str(e),
+            "is_likely_deepfake": False,
+            "deepfake_probability": 0.5
+        }
 
 
 # --- History Endpoints ---

@@ -1,10 +1,18 @@
 # OS files
 **/.DS_Store
 
+# PyCharm
+.idea/
+
 # Python
 __pycache__/
 *.pyc
 *.pyo
+.venv/
+venv/
+
+# Environment variables
+.env
 
 # Node
 node_modules/
@@ -13,10 +21,22 @@ node_modules/
 models/audio/vocoder_artifacts/models/*.pth
 models/audio/vocoder_artifacts/temp_repo/
 
+# Optional large ML files
+*.pt
+*.pth
+*.h5
+
 # Artifacts
 walkthrough.md
 VERIFICATION.md
+
+# SDK
 sdk/.venv/
 sdk/deepsafe_sdk.egg-info/
+
+# Docs
 docs/superpowers
-public_dataset
+
+# Dataset
+public_dataset/
+datasets/

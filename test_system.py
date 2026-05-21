@@ -6,7 +6,7 @@ import time
 
 API_URL = "http://localhost:8000"
 IMAGE_PATH = "test_samples/sample_image.jpg"
-VIDEO_PATH = "test_samples/sample_video.mp4"
+AUDIO_PATH = "test_samples/sample_audio.wav"
 
 
 def encode_file(file_path):
@@ -52,16 +52,16 @@ def test_image_prediction():
         print(f"Image prediction failed: {e}")
 
 
-def test_video_prediction():
-    print("\nTesting /predict with VIDEO...")
-    if not os.path.exists(VIDEO_PATH):
-        print(f"Video file not found at {VIDEO_PATH}")
+def test_audio_prediction():
+    print("\nTesting /predict with AUDIO...")
+    if not os.path.exists(AUDIO_PATH):
+        print(f"Audio file not found at {AUDIO_PATH}")
         return
 
-    encoded_video = encode_file(VIDEO_PATH)
+    encoded_audio = encode_file(AUDIO_PATH)
     payload = {
-        "media_type": "video",
-        "video_data": encoded_video,
+        "media_type": "audio",
+        "audio_data": encoded_audio,
         "ensemble_method": "voting",
         "threshold": 0.5,
     }
@@ -77,10 +77,10 @@ def test_video_prediction():
             print(response.text)
         print(f"Time taken: {duration:.2f}s")
     except Exception as e:
-        print(f"Video prediction failed: {e}")
+        print(f"Audio prediction failed: {e}")
 
 
 if __name__ == "__main__":
     test_health()
     test_image_prediction()
-    test_video_prediction()
+    test_audio_prediction()

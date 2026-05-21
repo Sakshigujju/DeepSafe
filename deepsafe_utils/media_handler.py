@@ -122,6 +122,6 @@ class MediaHandler:
                     f"[red]Invalid or corrupt image file {media_path}: {e}[/red]"
                 )
                 return False
-        # For video/audio, basic existence check might be enough for now.
+        # For audio, basic existence check might be enough for now.
         # More complex validation (e.g., ffprobe) could be added later.
         return True

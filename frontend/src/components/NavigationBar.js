@@ -1,6 +1,6 @@
 // frontend/src/components/NavigationBar.js
 import React from 'react';
-import { Image as ImageIcon, Video, Mic, ListChecks, Info } from 'lucide-react';
+import { Image as ImageIcon, Mic, ListChecks, Info } from 'lucide-react';
 
 const NavigationBar = ({ activeTab, setActiveTab, activeMediaType, setActiveMediaType }) => {
   const mainTabs = [
@@ -11,7 +11,6 @@ const NavigationBar = ({ activeTab, setActiveTab, activeMediaType, setActiveMedi
 
   const mediaTypeTabs = [
     { id: 'image', label: 'Image', icon: <ImageIcon size={16} /> },
-    { id: 'video', label: 'Video', icon: <Video size={16} /> },
     { id: 'audio', label: 'Audio', icon: <Mic size={16} />, disabled: true },
   ];
 

@@ -19,7 +19,7 @@ models/image/my_model/
 ```yaml
 name: my_model
 version: "1.0.0"
-media_type: image          # image | video | audio
+media_type: image          # image | audio
 model_class: detector.MyDetector
 port: 5020
 
@@ -41,7 +41,7 @@ Fields reference:
 | Field | Required | Description |
 |-------|----------|-------------|
 | name | Yes | Unique model identifier |
-| media_type | Yes | image, video, or audio |
+| media_type | Yes | image or audio |
 | model_class | Yes | Python import path to your class (relative to model dir) |
 | port | Yes | Unique port number |
 | version | No | Semver string (default: 0.0.0) |
@@ -69,23 +69,6 @@ class MyDetector(ImageModel):
         tensor = self.preprocess(image)              # your preprocessing
         with torch.no_grad():
             prob = self.model(tensor).sigmoid().item()
-        return self.make_result(probability=prob, threshold=threshold)
-```
-
-### Video Model
-
-```python
-import numpy as np
-from deepsafe_sdk import VideoModel, PredictionResult
-
-class MyVideoDetector(VideoModel):
-    def load(self):
-        self.model = load_my_model(self.weights_path("weights/model.pth"))
-
-    def predict(self, input_data: str, threshold: float) -> PredictionResult:
-        frames = self.extract_frames(input_data)    # base64 -> list of RGB numpy arrays
-        scores = [self.score_frame(f) for f in frames]
-        prob = float(np.mean(scores))
         return self.make_result(probability=prob, threshold=threshold)
 ```
 
@@ -215,7 +198,7 @@ make retrain MEDIA_TYPE=image OPTIMIZER=optuna TRIALS=100
 ## Checklist
 
 - [ ] model.yaml with name, media_type, model_class, port
-- [ ] detector.py extending ImageModel/VideoModel/AudioModel
+- [ ] detector.py extending ImageModel/AudioModel
 - [ ] Dockerfile using SDK + deepsafe serve
 - [ ] requirements.txt with model-specific dependencies
 - [ ] Entry in docker-compose.yml (auto: `make add-model`)

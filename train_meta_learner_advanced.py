@@ -10,7 +10,7 @@ base deepfake detection models) and ground truth labels as input.
 Key Features:
 -------------
 1.  Modality-Specific Training: Supports training separate meta-learners for
-    different media types (image, video, audio) using the `--media-type` argument.
+    different media types (image, audio) using the `--media-type` argument.
     This ensures that the meta-learner is optimized for the characteristics of
     the base models relevant to that modality.
 2.  Data Preprocessing: Includes imputation for missing values (e.g., if a base
@@ -43,7 +43,7 @@ Key Features:
 CLI Usage:
 ----------
 python train_meta_learner_advanced.py \\
-    --media-type [image|video|audio] \\
+    --media-type [image|audio] \\
     --meta-file /path/to/meta_features_[media_type].csv \\
     --output-dir ./meta_learning_experiment_runs/ \\
     --api-artifacts-dir ./api/meta_model_artifacts/ \\
@@ -53,7 +53,7 @@ python train_meta_learner_advanced.py \\
 
 Arguments:
 ----------
-  --media-type {image,video,audio}
+  --media-type {image,audio}
                         (Required) The type of media for which the meta-learner
                         is being trained. This affects output artifact naming.
   --meta-file META_FILE
@@ -1143,9 +1143,9 @@ if __name__ == "__main__":
     parser.add_argument(
         "--media-type",
         type=str,
-        choices=["image", "video", "audio"],
+        choices=["image", "audio"],
         required=True,
-        help="Type of media for which the meta-learner is being trained (image, video, or audio).",
+        help="Type of media for which the meta-learner is being trained (image or audio).",
     )
     parser.add_argument(
         "--meta-file",

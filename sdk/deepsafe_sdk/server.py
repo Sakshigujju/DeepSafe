@@ -22,11 +22,6 @@ class ImageInput(BaseModel):
     threshold: Optional[float] = Field(0.5, ge=0.0, le=1.0)
 
 
-class VideoInput(BaseModel):
-    video_data: str
-    threshold: Optional[float] = Field(0.5, ge=0.0, le=1.0)
-
-
 class AudioInput(BaseModel):
     audio_data: str
     threshold: Optional[float] = Field(0.5, ge=0.0, le=1.0)
@@ -34,13 +29,11 @@ class AudioInput(BaseModel):
 
 INPUT_MODELS = {
     "image": ImageInput,
-    "video": VideoInput,
     "audio": AudioInput,
 }
 
 DATA_FIELD = {
     "image": "image_data",
-    "video": "video_data",
     "audio": "audio_data",
 }
 

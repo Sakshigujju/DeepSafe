@@ -18,7 +18,7 @@ services:
     depends_on:
       - npr_deepfakedetection
       - universalfakedetect
-      # Add other future video/audio model service names here
+      # Add other future audio model service names here
     networks:
       - deepsafe-network
 
@@ -127,35 +127,9 @@ services:
   #   networks:
   #     - deepsafe-network
 
-  cross_efficient_vit:
-    build:
-      context: .
-      dockerfile: models/video/cross_efficient_vit/Dockerfile
-    container_name: deepsafe-cross-efficient-vit
-    ports:
-      - "7001:7001"
-    restart: unless-stopped
-    environment:
-      - MODEL_PORT=7001
-      - PRELOAD_MODEL=false 
-      - MODEL_TIMEOUT=900   # Video models might be heavier, allow longer idle time
-      - USE_GPU=false       # Ensure CPU operation
-      # The following are set within the cross_efficient_vit/Dockerfile,
-      # but can be overridden here if needed for different weight files for the same image:
-      # - DEFAULT_MODEL_VARIANT="cross_efficient_vit" 
-      # - CROSS_EFFICIENT_VIT_MODEL_PATH="/app/model_code/cross-efficient-vit/pretrained_models/cross_efficient_vit.pth"
-      # - EFFICIENT_VIT_MODEL_PATH="/app/model_code/efficient-vit/pretrained_models/efficient_vit.pth"
-      # - CROSS_EFFICIENT_VIT_CONFIG_PATH="/app/model_code/cross-efficient-vit/configs/architecture.yaml"
-      # - EFFICIENT_VIT_CONFIG_PATH="/app/model_code/efficient-vit/configs/architecture.yaml"
-      # - FRAMES_PER_VIDEO="15" # If you want to control frame sampling from docker-compose
-    networks:
-      - deepsafe-network
-    # Optional: Add resource limits for CPU/memory if this model is resource-intensive
-    # deploy:
-    #   resources:
-    #     limits:
-    #       cpus: '2.0' 
-    #       memory: 4G
+  # --- Video Model Services ---
+  # VIDEO SUPPORT HAS BEEN REMOVED - See git history if reactivation is needed
+  # cross_efficient_vit service was previously active for video deepfake detection
 
   # --- Placeholder for future audio model service ---
   # example_audio_model_1:

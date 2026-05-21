@@ -11,7 +11,6 @@ console = Console()
 
 MEDIA_TYPE_PAYLOAD_KEYS = {
     "image": "image_data",
-    "video": "video_data",
     "audio": "audio_data",
 }
 

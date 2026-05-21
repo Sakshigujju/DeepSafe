@@ -17,6 +17,8 @@ RUN pip install --no-cache-dir \
     torchvision==0.15.2 \
     --index-url https://download.pytorch.org/whl/cpu
 
+RUN pip install --no-cache-dir opencv-python-headless
+
 COPY models/image/universalfakedetect/requirements.txt /app/requirements.txt
 RUN pip install --no-cache-dir -r /app/requirements.txt
 

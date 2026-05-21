@@ -1,6 +1,6 @@
 // frontend/src/components/UploadSection.js
 import React, { useState, useRef } from 'react';
-import { FileUp, Loader2, AlertTriangle, Image as ImageIcon, Video as VideoIcon, Mic as MicIcon, RefreshCw, ChevronDown, Sparkles, FileSearch, Shield } from 'lucide-react';
+import { FileUp, Loader2, AlertTriangle, Image as ImageIcon, Mic as MicIcon, RefreshCw, ChevronDown, Sparkles, FileSearch, Shield } from 'lucide-react';
 
 const UploadSection = ({
   selectedFile,
@@ -19,21 +19,6 @@ const UploadSection = ({
 
   const getMediaSpecifics = () => {
     switch (mediaType) {
-      case 'video':
-        return {
-          icon: <VideoIcon className={`h-12 w-12 ${dragActive ? 'text-primary-600 dark:text-primary-400' : 'text-neutral-400 dark:text-neutral-500'} transition-all duration-300`} />,
-          label: 'Analyze Video for AI Manipulation',
-          accept: 'video/mp4,video/quicktime,video/x-msvideo,video/x-matroska,video/x-m4v',
-          fileTypes: 'MP4, MOV, AVI, MKV up to 500MB',
-          demoFiles: [ 
-            { id: 'fake_video_1', label: 'AI Video Sample 1', description: 'Deepfake example', badge: 'AI-Generated' },
-            { id: 'fake_video_2', label: 'AI Video Sample 2', description: 'Manipulated video', badge: 'AI-Generated' },
-            { id: 'real_video_1', label: 'Real Video Sample 1', description: 'Authentic footage', badge: 'Authentic' },
-            { id: 'real_video_2', label: 'Real Video Sample 2', description: 'Original video', badge: 'Authentic' },
-          ],
-          emptyStateIcon: <VideoIcon className="h-24 w-24 text-neutral-300 dark:text-neutral-600" />,
-          emptyStateText: "Drag and drop your video here to check for AI manipulation"
-        };
       case 'audio':
         return {
           icon: <MicIcon className={`h-12 w-12 ${dragActive ? 'text-primary-600 dark:text-primary-400' : 'text-neutral-400 dark:text-neutral-500'} transition-all duration-300`} />,
@@ -201,18 +186,10 @@ const UploadSection = ({
                 )}
               </div>
             ) : ( 
-              <div className="relative group text-center">
-                {mediaType === 'image' && (
-                  <img src={preview} alt="Preview" className="max-h-80 rounded-lg shadow-lg object-contain inline-block transition-transform duration-300 group-hover:scale-[1.02]" />
-                )}
-                {mediaType === 'video' && preview && (
-                  <video 
-                    src={preview} 
-                    controls 
-                    className="max-h-80 max-w-full rounded-lg shadow-lg object-contain inline-block transition-transform duration-300 group-hover:scale-[1.02]"
-                    controlsList="nodownload"
-                  />
-                )}
+               <div className="relative group text-center">
+                 {mediaType === 'image' && (
+                   <img src={preview} alt="Preview" className="max-h-80 rounded-lg shadow-lg object-contain inline-block transition-transform duration-300 group-hover:scale-[1.02]" />
+                 )}
                 
                 <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-all duration-300 flex items-end justify-center rounded-lg pointer-events-none">
                   <button type="button" onClick={clearSelection} disabled={loading}

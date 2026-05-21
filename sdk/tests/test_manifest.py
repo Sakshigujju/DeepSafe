@@ -40,7 +40,7 @@ def test_load_valid_manifest(tmp_path):
 def test_load_minimal_manifest(tmp_path):
     data = {
         "name": "minimal_model",
-        "media_type": "video",
+        "media_type": "image",
         "model_class": "detector.Detector",
         "port": 7002,
     }

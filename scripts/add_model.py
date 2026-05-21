@@ -26,10 +26,9 @@ MODELS_DIR = os.path.join(PROJECT_ROOT, "models")
 
 MEDIA_TYPE_PAYLOAD_KEYS = {
     "image": "image_data",
-    "video": "video_data",
     "audio": "audio_data",
 }
-PORT_RANGES = {"image": "5xxx", "video": "7xxx", "audio": "8xxx"}
+PORT_RANGES = {"image": "5xxx", "audio": "8xxx"}
 
 
 def validate_name(name):
@@ -292,7 +291,7 @@ def main():
     )
     parser.add_argument("--name", required=True, help="Model name (snake_case)")
     parser.add_argument(
-        "--media-type", required=True, choices=["image", "video", "audio"]
+        "--media-type", required=True, choices=["image", "audio"]
     )
     parser.add_argument(
         "--port", required=True, type=int, help="Port number for the model service"
